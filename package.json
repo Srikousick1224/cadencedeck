@@ -1,0 +1,41 @@
+{
+  "name": "cadencedeck",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A focused desktop companion for Spotify listening sessions.",
+  "main": "./out/main/main.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "test": "vitest run",
+    "package:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "electron": "latest",
+    "electron-builder": "latest",
+    "electron-vite": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  },
+  "build": {
+    "appId": "com.cadencedeck.desktop",
+    "productName": "CadenceDeck",
+    "files": ["out/**/*", "package.json"],
+    "directories": { "output": "release" },
+    "win": { "target": ["nsis"] }
+  }
+}
