@@ -21,7 +21,6 @@ Spotify content shown by the app is attributed to Spotify and linked to the matc
 
 Requirements: Node.js 24+ and npm.
 
-    cd cadencedeck
     npm install
     npm run dev
 
