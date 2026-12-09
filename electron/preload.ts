@@ -1,13 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { CadenceBridge, PlaybackError, PlaybackSnapshot, AuthStatus } from './contracts';
 
-function listen<T>(channel: string, listener: (payload: T) => void): () => void {
-  const handler = (_event: Electron.IpcRendererEvent, payload: T) => listener(payload);
-  ipcRenderer.on(channel, handler);
-  return () => ipcRenderer.removeListener(channel, handler);
-}
-
-const cadence: CadenceBridge = {
+contextBridge.exposeInMainWorld('cadence', {
   getAuthStatus: () => ipcRenderer.invoke('auth:status'),
   setClientId: (clientId) => ipcRenderer.invoke('auth:set-client-id', clientId),
   connect: () => ipcRenderer.invoke('auth:connect'),
@@ -24,9 +18,19 @@ const cadence: CadenceBridge = {
   openSpotifyLink: (url) => ipcRenderer.invoke('shell:open-spotify-link', url),
   openMiniPlayer: () => ipcRenderer.invoke('window:mini:open'),
   closeMiniPlayer: () => ipcRenderer.invoke('window:mini:close'),
-  onPlaybackUpdate: (listener) => listen<PlaybackSnapshot>('player:update', listener),
-  onPlaybackError: (listener) => listen<PlaybackError>('player:error', listener),
-  onAuthUpdate: (listener) => listen<AuthStatus>('auth:update', listener)
-};
-
-contextBridge.exposeInMainWorld('cadence', cadence);
+  onPlaybackUpdate: listener => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: PlaybackSnapshot) => listener(payload);
+    ipcRenderer.on('player:update', handler);
+    return () => ipcRenderer.removeListener('player:update', handler);
+  },
+  onPlaybackError: listener => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: PlaybackError) => listener(payload);
+    ipcRenderer.on('player:error', handler);
+    return () => ipcRenderer.removeListener('player:error', handler);
+  },
+  onAuthUpdate: listener => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: AuthStatus) => listener(payload);
+    ipcRenderer.on('auth:update', handler);
+    return () => ipcRenderer.removeListener('auth:update', handler);
+  }
+} satisfies CadenceBridge);

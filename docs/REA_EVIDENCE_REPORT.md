@@ -70,10 +70,35 @@ The reference does not implement Spotify, OAuth, a second player window, or glob
 
 ## Stage 4: CadenceDeck REA self-audit
 
-The CadenceDeck pass used the installed REA 7.0.0 CLI because the REA MCP tools were not exposed in this Codex session. To keep the target bounded, the audit input was an isolated copy of eight first-party source files: `electron/main.ts`, `electron/preload.ts`, `electron/contracts.ts`, `electron/auth-service.ts`, `electron/secure-store.ts`, `electron/spotify-api.ts`, `electron/pkce.ts`, and `src/App.tsx`. No installed dependencies were included. REA parsed all 8 files with 0 parse failures, visited 10,870 AST nodes, and reported 150 findings. The analysis Evidence ID is `ev_acba9b1ecd7b9083cfcf024fea15a0a2b1a53c6164d28612febe4adea220c738`; artifact digest: `8b0c54fd15fd64f8dd807a573d59a036a55a09529efeb2f4de2d75a32716e9d7`.
+The CadenceDeck pass used the installed REA 7.0.0 CLI because the REA MCP tools were not exposed in this Codex session. The bounded audit input contains 12 first-party files: `package.json`, `electron.vite.config.ts`, the seven listed Electron source files, and `src/index.html`, `src/main.tsx`, and `src/App.tsx`. No installed dependencies were included. REA parsed 10 JavaScript/TypeScript files, skipped 0, reported 0 parse failures, visited 11,211 AST nodes, and recorded 188 findings. Analysis Evidence ID: `ev_42523b8cdb03fa75f53fd202993cdb68bb51926900365e4763bc4c991f288933`; summary Evidence ID: `ev_838517d53d141ac8af5f60bfbba4c9d99f4c59172758a81a64bd6c3eb13b094a`; artifact digest: `ec603003d895c80a4c6e40364c4e2714d8dbbda72d7cb718a9ceefc56820f861`.
 
-REA observed 2 BrowserWindow constructions, 1 contextBridge exposure, and 18 IPC operations (16 literal-channel operations and 2 dynamic-channel operations). It paired 0 renderer transmissions to main handlers and marked 16 as ambiguous. Electron semantics and the application graph remain partial; the summary records 3,662 semantic unknowns and 23 limitations. One sender-validation observation was detected. These counts do not prove runtime registration or authorization.
+The self-audit found 2 BrowserWindow constructions, 1 contextBridge exposure, 16 main handlers, 16 renderer invoke transmissions, 3 renderer listeners, 19 literal IPC channels, and 0 dynamic channel operations. REA still reported 0 automatically paired transmissions and 16 ambiguous transmissions, and it did not enumerate the bridge members or preload entrypoint. Electron semantics and application coverage remain partial. This is an analyzer limitation in this source set, not evidence that the channels are absent. I made the channel literals explicit in the main process and preload, then manually correlated each source endpoint below. REA does not prove runtime registration, reachability, or authorization. It reported 0 modules, so this scoped pass cannot establish that there are no dead modules.
 
-I manually correlated the bridge in source after the static pass. `electron/preload.ts:10-32` exposes the typed `window.cadence` bridge; its invoke methods correspond to the `handle()` registrations in `electron/main.ts:48-53,194-255`. The main wrapper rejects senders that fail `isTrustedSender()` (`electron/main.ts:34-46,48-53`). Playback/auth events are sent from the main process and subscribed to from preload (`electron/main.ts:58-72`; `electron/preload.ts:4-8,27-29`). The React renderer calls that bridge from `src/App.tsx:40-64,99-158`. Main-process handlers validate player commands, Spotify content URLs, note fields, and focus-session fields (`electron/main.ts:224-252`). This mapping is source-correlated; REA itself did not resolve the IPC pairings.
+### Manually correlated IPC channels
 
-The full CLI Evidence JSON and its REA `summary` projection are retained in the workspace `evidence/` directory, outside the app repository. This remains a static audit: it does not prove live OAuth, playback, or Spotify-service behavior. Real-account OAuth and playback were not exercised because no Spotify Developer Client ID or account authorization was provided.
+`electron/preload.ts:4-20` exposes typed invoke methods directly through `window.cadence`. Each literal is registered by `ipcMain.handle` in `electron/main.ts:203-261`; the renderer uses the bridge in the `src/App.tsx` locations shown below.
+
+| Channel | Preload | Main handler | Renderer use |
+|---|---:|---:|---:|
+| `app:set-visible` | `preload.ts:12` | `main.ts:203` | `App.tsx:51,64` |
+| `auth:status` | `preload.ts:5` | `main.ts:208` | `App.tsx:54` |
+| `auth:set-client-id` | `preload.ts:6` | `main.ts:209` | `App.tsx:107` |
+| `auth:connect` | `preload.ts:7` | `main.ts:215` | `App.tsx:114` |
+| `auth:wipe` | `preload.ts:8` | `main.ts:221` | `App.tsx:122` |
+| `player:get` | `preload.ts:9` | `main.ts:228` | `App.tsx:55,226` |
+| `player:devices` | `preload.ts:10` | `main.ts:229` | `App.tsx:47` |
+| `player:command` | `preload.ts:11` | `main.ts:230` | `App.tsx:99-101,283-287` |
+| `notes:list` | `preload.ts:13` | `main.ts:234` | `App.tsx:40` |
+| `notes:add` | `preload.ts:14` | `main.ts:235` | `App.tsx:131` |
+| `notes:delete` | `preload.ts:15` | `main.ts:243` | `App.tsx:259` |
+| `focus:save-session` | `preload.ts:16` | `main.ts:247` | `App.tsx:76` |
+| `focus:list-sessions` | `preload.ts:17` | `main.ts:255` | `App.tsx:40` |
+| `shell:open-spotify-link` | `preload.ts:18` | `main.ts:256` | `App.tsx:207,259,287` |
+| `window:mini:open` | `preload.ts:19` | `main.ts:260` | `App.tsx:191` |
+| `window:mini:close` | `preload.ts:20` | `main.ts:261` | `App.tsx:158` |
+
+The three main-to-renderer events are `player:update`, `player:error`, and `auth:update`. Their direct `ipcRenderer.on` registrations are at `preload.ts:23,28,33`; the main process broadcasts the matching literal channels at `main.ts:26,30,34`, with an initial mini-player sync at `main.ts:147`. React subscribes and cleans up at `App.tsx:58-60`. Both studio and mini windows load this same preload, so the same typed bridge applies to each surface.
+
+Every invoke handler runs through `trusted()` and `isTrustedSender()`, which checks the live BrowserWindow, exact main frame, and expected renderer URL (`electron/main.ts:39-57`). The handlers validate player commands, Spotify links, note values, and focus-session values (`electron/main.ts:230-258`). This sender check is manually confirmed in source; REA counts one sender-validation observation but does not claim that it proves complete authorization.
+
+The full CLI Evidence JSON and REA summary projection are retained in the workspace `evidence/` directory, outside the app repository. The audit remains static and does not establish live OAuth, playback, or Spotify-service behavior. Real-account OAuth and playback were not exercised because no Spotify Developer Client ID or account authorization was provided.

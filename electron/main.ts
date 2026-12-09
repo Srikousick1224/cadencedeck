@@ -22,8 +22,16 @@ const store = new SecureStore(app.getPath('userData'), safeStorage);
 const auth = new SpotifyAuth(store, url => shell.openExternal(url));
 const spotify = new SpotifyApi(() => auth.accessToken());
 
-function send<T>(channel: string, payload: T) {
-  for (const window of [studio, mini]) if (window && !window.isDestroyed()) window.webContents.send(channel, payload);
+function sendPlayback(payload: PlaybackSnapshot) {
+  for (const window of [studio, mini]) if (window && !window.isDestroyed()) window.webContents.send('player:update', payload);
+}
+
+function sendPlaybackError(payload: PlaybackError) {
+  for (const window of [studio, mini]) if (window && !window.isDestroyed()) window.webContents.send('player:error', payload);
+}
+
+function sendAuthUpdate(payload: AuthStatus) {
+  for (const window of [studio, mini]) if (window && !window.isDestroyed()) window.webContents.send('auth:update', payload);
 }
 
 function authStatus() { return auth.status(); }
@@ -45,23 +53,21 @@ function isTrustedSender(event: Electron.IpcMainInvokeEvent) {
   });
 }
 
-function handle(channel: string, callback: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) {
-  ipcMain.handle(channel, (event, ...args) => {
-    if (!isTrustedSender(event)) throw new Error('Untrusted renderer IPC sender.');
-    return callback(event, ...args);
-  });
+function trusted<T>(event: Electron.IpcMainInvokeEvent, action: () => T): T {
+  if (!isTrustedSender(event)) throw new Error('Untrusted renderer IPC sender.');
+  return action();
 }
 
 async function refreshPlayback(background: boolean) {
   if (!(await authStatus()).connected) {
     lastPlayback = null;
-    send<PlaybackSnapshot>('player:update', null);
+    sendPlayback(null);
     return null;
   }
   try {
     const playback = await spotify.currentPlayback(background);
     lastPlayback = playback;
-    send('player:update', playback);
+    sendPlayback(playback);
     return playback;
   } catch (error) {
     const typed = error instanceof SpotifyRequestError ? error : null;
@@ -69,7 +75,7 @@ async function refreshPlayback(background: boolean) {
       message: error instanceof Error ? error.message : 'Could not read Spotify playback.',
       ...(typed?.retryAfterSeconds ? { retryAfterSeconds: typed.retryAfterSeconds } : {})
     };
-    send('player:error', event);
+    sendPlaybackError(event);
     if (!background) throw error;
     return null;
   }
@@ -194,65 +200,65 @@ function isPlayerCommand(value: unknown): value is PlayerCommand {
 }
 
 function registerIpc() {
-  handle('app:set-visible', (event, visible: unknown) => {
+  ipcMain.handle('app:set-visible', (event, visible: unknown) => trusted(event, () => {
     if (typeof visible !== 'boolean') return;
     if (visible) visibleWindows.add(event.sender.id);
     else visibleWindows.delete(event.sender.id);
-  });
-  handle('auth:status', () => auth.status());
-  handle('auth:set-client-id', async (_event, clientId: unknown) => {
+  }));
+  ipcMain.handle('auth:status', event => trusted(event, () => auth.status()));
+  ipcMain.handle('auth:set-client-id', (event, clientId: unknown) => trusted(event, async () => {
     if (typeof clientId !== 'string' || clientId.length > 128) throw new Error('Invalid Client ID.');
     const status = await auth.setClientId(clientId);
-    send<AuthStatus>('auth:update', status);
+    sendAuthUpdate(status);
     return status;
-  });
-  handle('auth:connect', async () => {
+  }));
+  ipcMain.handle('auth:connect', event => trusted(event, async () => {
     const status = await auth.connect();
-    send<AuthStatus>('auth:update', status);
+    sendAuthUpdate(status);
     await refreshPlayback(false);
     return status;
-  });
-  handle('auth:wipe', async () => {
+  }));
+  ipcMain.handle('auth:wipe', event => trusted(event, async () => {
     await auth.wipe();
     lastPlayback = null;
-    send<PlaybackSnapshot>('player:update', null);
+    sendPlayback(null);
     const status = await auth.status();
-    send<AuthStatus>('auth:update', status);
-  });
-  handle('player:get', () => refreshPlayback(false));
-  handle('player:devices', async () => (await auth.status()).connected ? spotify.devices() : []);
-  handle('player:command', async (_event, command: unknown) => {
+    sendAuthUpdate(status);
+  }));
+  ipcMain.handle('player:get', event => trusted(event, () => refreshPlayback(false)));
+  ipcMain.handle('player:devices', event => trusted(event, async () => (await auth.status()).connected ? spotify.devices() : []));
+  ipcMain.handle('player:command', (event, command: unknown) => trusted(event, async () => {
     if (!isPlayerCommand(command)) throw new Error('Invalid player command.');
     await runCommand(command);
-  });
-  handle('notes:list', () => store.getNotes());
-  handle('notes:add', (_event, note: any) => {
+  }));
+  ipcMain.handle('notes:list', event => trusted(event, () => store.getNotes()));
+  ipcMain.handle('notes:add', (event, note: any) => trusted(event, () => {
     if (!note || typeof note.trackUri !== 'string' || !/^spotify:(track|episode):[A-Za-z0-9]+$/.test(note.trackUri) ||
         !isSpotifyContentUrl(note.spotifyUrl) ||
         !Number.isFinite(note.positionMs) || note.positionMs < 0 || typeof note.note !== 'string' || note.note.length > 280) {
       throw new Error('That listening note is not valid.');
     }
     return store.addNote({ trackUri: note.trackUri, spotifyUrl: note.spotifyUrl, positionMs: Math.floor(note.positionMs), note: note.note.trim() });
-  });
-  handle('notes:delete', (_event, id: unknown) => {
+  }));
+  ipcMain.handle('notes:delete', (event, id: unknown) => trusted(event, () => {
     if (typeof id !== 'string') throw new Error('Invalid note identifier.');
     return store.deleteNote(id);
-  });
-  handle('focus:save-session', (_event, session: any) => {
+  }));
+  ipcMain.handle('focus:save-session', (event, session: any) => trusted(event, () => {
     if (!session || typeof session.label !== 'string' || session.label.length > 120 ||
         !Number.isFinite(session.plannedMinutes) || session.plannedMinutes < 1 || session.plannedMinutes > 180 ||
         !Number.isFinite(session.startedAt) || !Number.isFinite(session.finishedAt) || typeof session.completed !== 'boolean') {
       throw new Error('That focus session is not valid.');
     }
     return store.saveSession({ label: session.label.trim(), plannedMinutes: Math.floor(session.plannedMinutes), startedAt: session.startedAt, finishedAt: session.finishedAt, completed: session.completed });
-  });
-  handle('focus:list-sessions', () => store.getSessions());
-  handle('shell:open-spotify-link', async (_event, value: unknown) => {
+  }));
+  ipcMain.handle('focus:list-sessions', event => trusted(event, () => store.getSessions()));
+  ipcMain.handle('shell:open-spotify-link', (event, value: unknown) => trusted(event, async () => {
     if (!isSpotifyContentUrl(value)) throw new Error('Only Spotify content links can be opened.');
     await shell.openExternal(value);
-  });
-  handle('window:mini:open', () => createMini());
-  handle('window:mini:close', () => mini?.hide());
+  }));
+  ipcMain.handle('window:mini:open', event => trusted(event, () => createMini()));
+  ipcMain.handle('window:mini:close', event => trusted(event, () => mini?.hide()));
 }
 
 if (gotLock) {
