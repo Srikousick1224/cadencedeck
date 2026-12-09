@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" role="img" aria-labelledby="title desc">
+  <title id="title">CadenceDeck: listening with intention</title>
+  <desc id="desc">An editorial illustration showing the CadenceDeck desktop listening room, a music control card, and a focus timer.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17191e"/>
+      <stop offset="1" stop-color="#101116"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6b467" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#789a8a" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6aa6a"/>
+      <stop offset=".55" stop-color="#7c7561"/>
+      <stop offset="1" stop-color="#394a48"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dcb16b"/>
+      <stop offset="1" stop-color="#88a696"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="540" rx="26" fill="url(#bg)"/>
+  <circle cx="220" cy="88" r="250" fill="url(#glow)"/>
+  <path d="M70 440 C190 400 205 485 310 432 S445 416 520 454" fill="none" stroke="#d9b477" stroke-opacity=".12" stroke-width="2"/>
+  <path d="M72 456 C185 425 225 495 326 450 S445 437 516 468" fill="none" stroke="#89a594" stroke-opacity=".12" stroke-width="2"/>
+
+  <g transform="translate(72 58)">
+    <rect width="44" height="44" rx="14" fill="#ddb16b"/>
+    <path d="M10 25h4l3-10 5 20 5-17 4 7h4" fill="none" stroke="#1a1a18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="28" fill="#eeece6" font-family="Inter,Segoe UI,sans-serif" font-size="19" font-weight="650">Cadence<tspan fill="#ddb16b">Deck</tspan></text>
+  </g>
+
+  <text x="74" y="160" fill="#c0a979" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="700" letter-spacing="2.6">A SPOTIFY CONNECT DESKTOP COMPANION</text>
+  <text x="70" y="238" fill="#f0eee8" font-family="Georgia,serif" font-size="58" letter-spacing="-1.8">Listen closely.</text>
+  <text x="70" y="306" fill="#e3b86f" font-family="Georgia,serif" font-size="58" font-style="italic" letter-spacing="-1.8">Think clearly.</text>
+  <text x="74" y="358" fill="#b4b2ad" font-family="Inter,Segoe UI,sans-serif" font-size="16">Pair Spotify playback with a little space for focus,</text>
+  <text x="74" y="384" fill="#b4b2ad" font-family="Inter,Segoe UI,sans-serif" font-size="16">ideas, and the moments worth keeping.</text>
+
+  <g transform="translate(74 424)">
+    <rect width="133" height="34" rx="17" fill="#24262b" stroke="#ffffff" stroke-opacity=".1"/>
+    <circle cx="18" cy="17" r="4" fill="#dcb16b"/>
+    <text x="31" y="21" fill="#d5d1c6" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="600">FOCUS BLOCKS</text>
+    <rect x="143" width="134" height="34" rx="17" fill="#24262b" stroke="#ffffff" stroke-opacity=".1"/>
+    <path d="M160 12h10v10h-10z" fill="none" stroke="#8ca796" stroke-width="1.4"/>
+    <text x="178" y="21" fill="#d5d1c6" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="600">SAVED MOMENTS</text>
+    <rect x="287" width="129" height="34" rx="17" fill="#24262b" stroke="#ffffff" stroke-opacity=".1"/>
+    <path d="M304 17h10m-5-5 5 5-5 5" fill="none" stroke="#dcb16b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="322" y="21" fill="#d5d1c6" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="600">CONNECT CONTROLS</text>
+  </g>
+  <text x="75" y="496" fill="#777b80" font-family="Inter,Segoe UI,sans-serif" font-size="10" letter-spacing="1.1">SPOTIFY PLAYS THE MUSIC. CADENCEDECK HOLDS THE MOMENT.</text>
+
+  <g transform="translate(600 42)">
+    <rect width="612" height="456" rx="21" fill="#1d1f25" stroke="#ffffff" stroke-opacity=".13"/>
+    <path d="M0 21a21 21 0 0 1 21-21h570a21 21 0 0 1 21 21v40H0z" fill="#24262d"/>
+    <circle cx="23" cy="29" r="4" fill="#d86d61"/>
+    <circle cx="39" cy="29" r="4" fill="#dcb16b"/>
+    <circle cx="55" cy="29" r="4" fill="#83a68f"/>
+    <rect x="79" y="18" width="20" height="20" rx="6" fill="#dcb16b"/>
+    <path d="M84 29h3l2-5 3 11 3-9 2 3h2" fill="none" stroke="#211f1a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="109" y="32" fill="#e6e2d8" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="600">CadenceDeck</text>
+    <rect x="450" y="16" width="142" height="27" rx="13.5" fill="#28382f"/>
+    <circle cx="465" cy="29" r="3.5" fill="#8ab296"/>
+    <text x="476" y="33" fill="#bbd2c1" font-family="Inter,Segoe UI,sans-serif" font-size="10">SPOTIFY CONNECTED</text>
+
+    <rect x="0" y="61" width="143" height="395" rx="0" fill="#191b20"/>
+    <text x="23" y="98" fill="#8d8f91" font-family="Inter,Segoe UI,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">YOUR SPACE</text>
+    <rect x="13" y="112" width="117" height="38" rx="8" fill="#302d28"/>
+    <circle cx="31" cy="131" r="5" fill="#dcb16b"/>
+    <text x="45" y="135" fill="#eddbb9" font-family="Inter,Segoe UI,sans-serif" font-size="11">Listening room</text>
+    <circle cx="31" cy="177" r="5" fill="none" stroke="#888b90" stroke-width="1.4"/>
+    <text x="45" y="181" fill="#a8a9aa" font-family="Inter,Segoe UI,sans-serif" font-size="11">Saved moments</text>
+    <circle cx="31" cy="223" r="5" fill="none" stroke="#888b90" stroke-width="1.4"/>
+    <text x="45" y="227" fill="#a8a9aa" font-family="Inter,Segoe UI,sans-serif" font-size="11">Settings</text>
+    <path d="M13 252h117" stroke="#ffffff" stroke-opacity=".09"/>
+    <rect x="20" y="273" width="26" height="26" rx="8" fill="#2e3331"/>
+    <path d="M27 286c3-7 7-7 12 0-5 6-9 6-12 0z" fill="none" stroke="#93a89a" stroke-width="1.2"/>
+    <text x="20" y="322" fill="#85888a" font-family="Inter,Segoe UI,sans-serif" font-size="9">Your notes stay</text>
+    <text x="20" y="337" fill="#85888a" font-family="Inter,Segoe UI,sans-serif" font-size="9">on this computer.</text>
+
+    <text x="169" y="94" fill="#b19b72" font-family="Inter,Segoe UI,sans-serif" font-size="9" font-weight="700" letter-spacing="1.7">A DESKTOP COMPANION FOR LISTENING</text>
+    <text x="168" y="128" fill="#efede6" font-family="Georgia,serif" font-size="25">Listening room</text>
+    <rect x="168" y="148" width="412" height="187" rx="14" fill="#24262d" stroke="#ffffff" stroke-opacity=".08"/>
+    <text x="187" y="174" fill="#8f9294" font-family="Inter,Segoe UI,sans-serif" font-size="9" font-weight="700" letter-spacing="1.4">NOW PLAYING · DEMO UI</text>
+    <rect x="187" y="190" width="89" height="89" rx="11" fill="url(#art)"/>
+    <circle cx="232" cy="234" r="25" fill="none" stroke="#f0d6a6" stroke-opacity=".7" stroke-width="1.5"/>
+    <path d="M212 239c9-16 13 14 22-3s14 10 20-4" fill="none" stroke="#fff0cf" stroke-width="2" stroke-linecap="round"/>
+    <text x="294" y="216" fill="#f0eee8" font-family="Georgia,serif" font-size="20">A quiet beginning</text>
+    <text x="295" y="238" fill="#a5a6a8" font-family="Inter,Segoe UI,sans-serif" font-size="11">Illustrative track · Spotify handles playback</text>
+    <rect x="295" y="254" width="243" height="3" rx="1.5" fill="#ffffff" fill-opacity=".12"/>
+    <rect x="295" y="254" width="91" height="3" rx="1.5" fill="url(#bar)"/>
+    <text x="295" y="275" fill="#878a8c" font-family="Inter,Segoe UI,sans-serif" font-size="9">1:24</text>
+    <text x="518" y="275" fill="#878a8c" font-family="Inter,Segoe UI,sans-serif" font-size="9">3:42</text>
+    <circle cx="415" cy="304" r="13" fill="#dcb16b"/>
+    <path d="M412 298v12l9-6z" fill="#25231e"/>
+    <path d="M382 304h-8m8 0-4-4m4 4-4 4M448 304h8m-8 0 4-4m-4 4 4 4" fill="none" stroke="#c4c3bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="168" y="350" width="412" height="83" rx="13" fill="#23262b" stroke="#ffffff" stroke-opacity=".08"/>
+    <circle cx="207" cy="391" r="24" fill="none" stroke="#39423e" stroke-width="5"/>
+    <path d="M207 367a24 24 0 1 1-21 35" fill="none" stroke="#8ca796" stroke-width="5" stroke-linecap="round"/>
+    <text x="207" y="395" fill="#efeee8" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="600" text-anchor="middle">25:00</text>
+    <text x="247" y="383" fill="#e8e6df" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="600">Focus block</text>
+    <text x="247" y="401" fill="#a0a2a1" font-family="Inter,Segoe UI,sans-serif" font-size="10">Deep work · visual timer, no alarms</text>
+    <rect x="474" y="377" width="87" height="29" rx="7" fill="#dcb16b"/>
+    <text x="517.5" y="395.5" fill="#211f1a" font-family="Inter,Segoe UI,sans-serif" font-size="10" font-weight="700" text-anchor="middle">Begin focus</text>
+  </g>
+  <text x="861" y="520" fill="#777b80" font-family="Inter,Segoe UI,sans-serif" font-size="9" letter-spacing="1.3">ILLUSTRATIVE PRODUCT ART · NOT A LIVE SCREENSHOT</text>
+</svg>
+
