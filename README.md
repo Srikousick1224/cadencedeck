@@ -4,6 +4,8 @@ CadenceDeck is a focused desktop companion for Spotify listening sessions. It ad
 
 It is not a Spotify replacement: CadenceDeck has no streaming engine, catalog browser, playlist manager, or saved-library browser. It controls Spotify Connect playback and links Spotify items back to Spotify.
 
+[View the CadenceDeck project overview](https://cadencedeck.vercel.app).
+
 ## What it does
 
 - Connects through Spotify OAuth 2.0 Authorization Code with PKCE.
@@ -59,4 +61,3 @@ The REA source investigation and self-audit notes are in docs/REA_EVIDENCE_REPOR
 ## Attribution
 
 Spotify is a trademark of Spotify AB. CadenceDeck is an independent project and is not endorsed by Spotify. The reference desktop patterns were studied from the MIT-licensed [Vinyl Tray Player](https://github.com/mohammadrezasmz2/vinyl-tray-player); this project is a new implementation and does not include its source or assets.
-
